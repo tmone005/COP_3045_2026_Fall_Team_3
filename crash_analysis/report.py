@@ -157,32 +157,13 @@ def add_page_number(canvas, doc):
     canvas.restoreState()
 
 
-def generate_pdf_report(
-    summary: dict,
-    categories: dict,
-    injuries: dict,
-    time_results: dict,
-    speed_results: pd.DataFrame,
-    charts: list[Path],
-    output_path: str | Path,
-) -> Path:
-    """Create a PDF report with analysis, tables, and charts."""
+# These variables are defined here so they can be used in each of the following functions. 
+styles = get_styles()
+content = []
 
-    destination = Path(output_path)
-    destination.parent.mkdir(parents=True, exist_ok=True)
 
-    doc = SimpleDocTemplate(
-        str(destination),
-        pagesize=(612, 792),
-        rightMargin=50,
-        leftMargin=50,
-        topMargin=45,
-        bottomMargin=50,
-    )
-
-    styles = get_styles()
-    content = []
-
+def generate_intro(summary: dict) -> None:
+    """Adds the introduction and summary sections to the PDF report."""
     add_paragraph(
         content,
         "Chicago Traffic Crashes - Data Analysis Report",
@@ -240,7 +221,15 @@ def generate_pdf_report(
         styles["ReportBody"],
     )
 
-    # 4. Exploratory analysis
+
+# 4. Exploratory analysis
+def generate_tables(
+        categories: dict,
+        injuries: dict,
+        time_results: dict,
+        speed_results: pd.DataFrame,
+) -> None:
+    """Add tables for categories, injuries, time, and speed to the PDF report."""
     add_paragraph(
         content,
         "4. Exploratory Data Analysis",
@@ -289,7 +278,10 @@ def generate_pdf_report(
         if key in time_results:
             add_table(content, time_results[key], title, max_rows=24)
 
-    # 5. Charts
+
+# 5. Charts
+def generate_charts(charts: list[Path]) -> None:
+    """Add charts to the PDF report."""
     add_paragraph(
         content,
         "5. Visualizations",
@@ -320,7 +312,12 @@ def generate_pdf_report(
             Spacer(1, 18),
         ]))
 
-    # 6. Findings
+
+# 6. Findings
+def generate_findings(
+        categories: dict
+) -> None:
+    """Add key findings to the PDF report."""
     add_paragraph(
         content,
         "6. Key Findings",
@@ -373,6 +370,9 @@ def generate_pdf_report(
     for finding in findings:
         add_paragraph(content, finding, styles["ReportBody"])
 
+
+def generate_conclusion() -> None:
+    """Add the limitations and conclusion sections to the PDF report."""
     # 7. Limitations
     add_paragraph(
         content,
@@ -412,6 +412,34 @@ def generate_pdf_report(
         "different years.",
         styles["ReportBody"],
     )
+
+def build_pdf_report(
+        summary: dict,
+        categories: dict,
+        injuries: dict,
+        time_results: dict,
+        speed_results: pd.DataFrame,
+        charts: list[Path],
+        output_path: str | Path
+) -> Path:
+    """Build the PDF report and save it to the specified path."""
+    destination = Path(output_path)
+    destination.parent.mkdir(parents=True, exist_ok=True)
+
+    doc = SimpleDocTemplate(
+        str(destination),
+        pagesize=(612, 792),
+        rightMargin=50,
+        leftMargin=50,
+        topMargin=45,
+        bottomMargin=50,
+    )
+
+    generate_intro(summary)
+    generate_tables(categories, injuries, time_results, speed_results)
+    generate_charts(charts)
+    generate_findings(categories)
+    generate_conclusion()
 
     doc.build(
         content,

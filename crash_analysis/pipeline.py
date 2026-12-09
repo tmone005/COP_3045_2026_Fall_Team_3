@@ -19,7 +19,7 @@ from .analysis import (
     analyze_speed,
 )
 from .visualization import generate_visualizations
-from .report import generate_pdf_report
+from .report import build_pdf_report
 
 
 class CrashAnalysisPipeline:
@@ -87,7 +87,7 @@ class CrashAnalysisPipeline:
             output_directory=self._output_directory / "figures",
         )
 
-        report_path = generate_pdf_report(
+        report_path = build_pdf_report(
             summary=self._summary,
             categories=categories,
             injuries=injuries,
