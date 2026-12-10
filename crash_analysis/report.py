@@ -6,8 +6,8 @@ from xml.sax.saxutils import escape
 
 import pandas as pd
 from reportlab.lib import colors
-from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
 from reportlab.lib.enums import TA_CENTER
+from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
 from reportlab.lib.utils import ImageReader
 from reportlab.platypus import (
     Image,
@@ -349,22 +349,22 @@ def generate_findings(
         )
 
     findings.extend([
-        "The number of crashes recorded under a condition does "
+        ("The number of crashes recorded under a condition does "
         "not show how dangerous that condition is by itself. "
         "For example, many crashes happen in clear weather, "
-        "but drivers may also spend more time driving in clear weather.",
+        "but drivers may also spend more time driving in clear weather."),
 
-        "Average injuries per crash can be compared across "
+        ("Average injuries per crash can be compared across "
         "weather, lighting, and vehicle-count groups. "
-        "However, small groups may have less reliable averages.",
+        "However, small groups may have less reliable averages."),
 
-        "The hourly and monthly charts show when more crashes "
+        ("The hourly and monthly charts show when more crashes "
         "were recorded. These patterns may help identify "
-        "periods that need further study.",
+        "periods that need further study."),
 
-        "The analysis identifies relationships in recorded data. "
+        ("The analysis identifies relationships in recorded data. "
         "It does not establish that weather, lighting, or "
-        "speed limits directly caused the crashes.",
+        "speed limits directly caused the crashes."),
     ])
 
     for finding in findings:

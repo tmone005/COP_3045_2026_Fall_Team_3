@@ -1,8 +1,8 @@
 
 """Main entry point for the Chicago Traffic Crashes application."""
 
-from pathlib import Path
 import sys
+from pathlib import Path
 
 from crash_analysis.pipeline import CrashAnalysisPipeline
 

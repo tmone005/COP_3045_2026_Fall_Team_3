@@ -5,21 +5,21 @@ from pathlib import Path
 
 import pandas as pd
 
-from .data_loader import load_datasets
+from .analysis import (
+    analyze_categories,
+    analyze_injuries,
+    analyze_speed,
+    analyze_time,
+    calculate_summary,
+)
 from .data_cleaning import (
     clean_crashes,
     clean_vehicles,
     merge_datasets,
 )
-from .analysis import (
-    calculate_summary,
-    analyze_categories,
-    analyze_injuries,
-    analyze_time,
-    analyze_speed,
-)
-from .visualization import generate_visualizations
+from .data_loader import load_datasets
 from .report import build_pdf_report
+from .visualization import generate_visualizations
 
 
 class CrashAnalysisPipeline:
