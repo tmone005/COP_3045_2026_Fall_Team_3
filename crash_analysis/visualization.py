@@ -74,9 +74,9 @@ def create_line_chart(
 
 
 def generate_visualizations(
-    categories: dict,
-    injuries: dict,
-    time_results: dict,
+    categories: dict[str, pd.DataFrame],
+    injuries: dict[str, pd.DataFrame],
+    time_results: dict[str, pd.DataFrame],
     speed_results: pd.DataFrame,
     output_directory: str | Path,
 ) -> list[Path]:
@@ -85,7 +85,7 @@ def generate_visualizations(
     output = Path(output_directory)
     output.mkdir(parents=True, exist_ok=True)
 
-    charts = []
+    charts: list[Path] = []
 
     # Show the most common crash types and conditions.
     bar_charts = [
