@@ -2,7 +2,7 @@
 import pandas as pd
 
 
-def calculate_summary(data: pd.DataFrame) -> dict:
+def calculate_summary(data: pd.DataFrame) -> dict[str, int | float]:
     """Calculate the main crash statistics."""
     if data.empty:
         raise ValueError("Cannot analyze an empty dataset.")
@@ -18,7 +18,7 @@ def calculate_summary(data: pd.DataFrame) -> dict:
     }
 
 
-def analyze_categories(data: pd.DataFrame) -> dict:
+def analyze_categories(data: pd.DataFrame) -> dict[str, pd.DataFrame]:
     """Count crashes by weather, lighting, and crash type."""
     columns = {
         "weather": "WEATHER_CONDITION",
@@ -26,7 +26,7 @@ def analyze_categories(data: pd.DataFrame) -> dict:
         "crash_type": "FIRST_CRASH_TYPE",
     }
 
-    results = {}
+    results: dict[str, pd.DataFrame] = {}
 
     for name, column in columns.items():
         results[name] = (
@@ -39,7 +39,7 @@ def analyze_categories(data: pd.DataFrame) -> dict:
     return results
 
 
-def analyze_injuries(data: pd.DataFrame) -> dict:
+def analyze_injuries(data: pd.DataFrame) -> dict[str, pd.DataFrame]:
     """Calculate average injuries for different conditions."""
     columns = {
         "weather_injuries": "WEATHER_CONDITION",
@@ -47,7 +47,7 @@ def analyze_injuries(data: pd.DataFrame) -> dict:
         "vehicle_injuries": "NUM_VEHICLES",
     }
 
-    results = {}
+    results: dict[str, pd.DataFrame] = {}
 
     for name, column in columns.items():
         results[name] = (
@@ -59,9 +59,9 @@ def analyze_injuries(data: pd.DataFrame) -> dict:
     return results
 
 
-def analyze_time(data: pd.DataFrame) -> dict:
+def analyze_time(data: pd.DataFrame) -> dict[str, pd.DataFrame]:
     """Count crashes by hour and month when dates are available."""
-    results = {}
+    results: dict[str, pd.DataFrame] = {}
 
     if "CRASH_HOUR" in data.columns:
         results["hour"] = (
