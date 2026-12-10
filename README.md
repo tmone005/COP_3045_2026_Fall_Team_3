@@ -95,7 +95,21 @@ COP_3045_2026_Fall_Team_3/
 ```
 ## Testing
 
-These are found in `tests/`.
+Automated tests are located in the `tests/` directory.
+
+To run all tests, activate the Conda environment and run:
+
+```bash
+python -m pytest tests/ -v
+```
+
+The tests cover three main functions:
+
+- `clean_crashes`
+- `clean_vehicles`
+- `merge_datasets`
+
+The test suite includes normal, boundary, and invalid input cases.
 
 
 ## COP 3045 - Team 3

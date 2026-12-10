@@ -7,9 +7,11 @@ from xml.sax.saxutils import escape
 import pandas as pd
 from reportlab.lib import colors
 from reportlab.lib.enums import TA_CENTER
-from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
+from reportlab.lib.styles import ParagraphStyle, StyleSheet1, getSampleStyleSheet
 from reportlab.lib.utils import ImageReader
+from reportlab.pdfgen.canvas import Canvas
 from reportlab.platypus import (
+    Flowable,
     Image,
     KeepTogether,
     Paragraph,
@@ -25,7 +27,7 @@ LIGHT_BLUE = colors.HexColor("#EDF3F9")
 GREY = colors.HexColor("#667085")
 
 
-def get_styles():
+def get_styles() -> StyleSheet1:
     """Create consistent styles for the report."""
     styles = getSampleStyleSheet()
 
@@ -41,6 +43,7 @@ def get_styles():
 
     styles.add(ParagraphStyle(
         name="ReportSection",
+        keepWithNext=True,
         parent=styles["Heading2"],
         fontSize=13,
         leading=17,
@@ -67,13 +70,13 @@ def get_styles():
     return styles
 
 
-def add_paragraph(content, text, style):
+def add_paragraph(content: list[Flowable], text: str, style: ParagraphStyle) -> None:
     """Add safe text to the PDF."""
     content.append(Paragraph(escape(str(text)), style))
 
 
 def add_table(
-    content: list,
+    content: list[Flowable],
     dataframe: pd.DataFrame,
     title: str,
     max_rows: int = 10,
@@ -145,7 +148,7 @@ def add_table(
     content.append(Spacer(1, 12))
 
 
-def add_page_number(canvas, doc):
+def add_page_number(canvas: Canvas, doc: SimpleDocTemplate) -> None:
     """Add a footer with the page number."""
     canvas.saveState()
     canvas.setStrokeColor(colors.HexColor("#D9E1EA"))
@@ -157,12 +160,11 @@ def add_page_number(canvas, doc):
     canvas.restoreState()
 
 
-# These variables are defined here so they can be used in each of the following functions. 
+# Shared report styles.
 styles = get_styles()
-content = []
 
 
-def generate_intro(summary: dict) -> None:
+def generate_intro(content: list[Flowable], summary: dict[str, int | float]) -> None:
     """Adds the introduction and summary sections to the PDF report."""
     add_paragraph(
         content,
@@ -224,9 +226,10 @@ def generate_intro(summary: dict) -> None:
 
 # 4. Exploratory analysis
 def generate_tables(
-        categories: dict,
-        injuries: dict,
-        time_results: dict,
+        content: list[Flowable],
+        categories: dict[str, pd.DataFrame],
+        injuries: dict[str, pd.DataFrame],
+        time_results: dict[str, pd.DataFrame],
         speed_results: pd.DataFrame,
 ) -> None:
     """Add tables for categories, injuries, time, and speed to the PDF report."""
@@ -280,7 +283,7 @@ def generate_tables(
 
 
 # 5. Charts
-def generate_charts(charts: list[Path]) -> None:
+def generate_charts(content: list[Flowable], charts: list[Path]) -> None:
     """Add charts to the PDF report."""
     add_paragraph(
         content,
@@ -315,7 +318,8 @@ def generate_charts(charts: list[Path]) -> None:
 
 # 6. Findings
 def generate_findings(
-        categories: dict
+        content: list[Flowable],
+        categories: dict[str, pd.DataFrame]
 ) -> None:
     """Add key findings to the PDF report."""
     add_paragraph(
@@ -371,7 +375,7 @@ def generate_findings(
         add_paragraph(content, finding, styles["ReportBody"])
 
 
-def generate_conclusion() -> None:
+def generate_conclusion(content: list[Flowable]) -> None:
     """Add the limitations and conclusion sections to the PDF report."""
     # 7. Limitations
     add_paragraph(
@@ -414,10 +418,10 @@ def generate_conclusion() -> None:
     )
 
 def build_pdf_report(
-        summary: dict,
-        categories: dict,
-        injuries: dict,
-        time_results: dict,
+        summary: dict[str, int | float],
+        categories: dict[str, pd.DataFrame],
+        injuries: dict[str, pd.DataFrame],
+        time_results: dict[str, pd.DataFrame],
         speed_results: pd.DataFrame,
         charts: list[Path],
         output_path: str | Path
@@ -435,11 +439,13 @@ def build_pdf_report(
         bottomMargin=50,
     )
 
-    generate_intro(summary)
-    generate_tables(categories, injuries, time_results, speed_results)
-    generate_charts(charts)
-    generate_findings(categories)
-    generate_conclusion()
+    content: list[Flowable] = []
+
+    generate_intro(content, summary)
+    generate_tables(content, categories, injuries, time_results, speed_results)
+    generate_charts(content, charts)
+    generate_findings(content, categories)
+    generate_conclusion(content)
 
     doc.build(
         content,
