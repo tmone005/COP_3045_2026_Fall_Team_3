@@ -34,10 +34,10 @@ class CrashAnalysisPipeline:
         self._data_directory = Path(data_directory)
         self._output_directory = Path(output_directory)
         self._data: pd.DataFrame | None = None
-        self._summary: dict | None = None
+        self._summary: dict[str, int | float] | None = None
 
     @property
-    def summary(self) -> dict:
+    def summary(self) -> dict[str, int | float]:
         """Return a copy of the latest analysis summary."""
         if self._summary is None:
             raise RuntimeError(
@@ -64,22 +64,34 @@ class CrashAnalysisPipeline:
 
         return self._data.copy()
 
-    def run(self) -> Path:
-        """Run analysis, create charts, and generate a PDF."""
-        self._output_directory.mkdir(
-            parents=True,
-            exist_ok=True,
+    def _analyze_data(
+        self,
+        data: pd.DataFrame,
+    ) -> tuple[
+        dict[str, pd.DataFrame],
+        dict[str, pd.DataFrame],
+        dict[str, pd.DataFrame],
+        pd.DataFrame,
+    ]:
+        """Calculate the summary and detailed analysis results."""
+        self._summary = calculate_summary(data)
+
+        return (
+            analyze_categories(data),
+            analyze_injuries(data),
+            analyze_time(data),
+            analyze_speed(data),
         )
 
-        data = self.load_and_prepare()
-
-        self._summary = calculate_summary(data)
-        categories = analyze_categories(data)
-        injuries = analyze_injuries(data)
-        time_results = analyze_time(data)
-        speed_results = analyze_speed(data)
-
-        charts = generate_visualizations(
+    def _create_charts(
+        self,
+        categories: dict[str, pd.DataFrame],
+        injuries: dict[str, pd.DataFrame],
+        time_results: dict[str, pd.DataFrame],
+        speed_results: pd.DataFrame,
+    ) -> list[Path]:
+        """Generate and save the analysis charts."""
+        return generate_visualizations(
             categories=categories,
             injuries=injuries,
             time_results=time_results,
@@ -87,8 +99,17 @@ class CrashAnalysisPipeline:
             output_directory=self._output_directory / "figures",
         )
 
-        report_path = build_pdf_report(
-            summary=self._summary,
+    def _generate_report(
+        self,
+        categories: dict[str, pd.DataFrame],
+        injuries: dict[str, pd.DataFrame],
+        time_results: dict[str, pd.DataFrame],
+        speed_results: pd.DataFrame,
+        charts: list[Path],
+    ) -> Path:
+        """Generate the final PDF report."""
+        return build_pdf_report(
+            summary=self.summary,
             categories=categories,
             injuries=injuries,
             time_results=time_results,
@@ -98,4 +119,30 @@ class CrashAnalysisPipeline:
             / "Chicago_Traffic_Crashes_Report.pdf",
         )
 
-        return report_path
+    def run(self) -> Path:
+        """Coordinate the complete analysis workflow."""
+        self._output_directory.mkdir(
+            parents=True,
+            exist_ok=True,
+        )
+
+        data = self.load_and_prepare()
+
+        categories, injuries, time_results, speed_results = (
+            self._analyze_data(data)
+        )
+
+        charts = self._create_charts(
+            categories,
+            injuries,
+            time_results,
+            speed_results,
+        )
+
+        return self._generate_report(
+            categories,
+            injuries,
+            time_results,
+            speed_results,
+            charts,
+        )
